@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KENZO — Artist Hub</title>
+  <style>
+    :root {
+      --bg: #070807;
+      --surface: #111312;
+      --surface-2: #181b19;
+      --line: #262a27;
+      --text: #f5f5f4;
+      --muted: #a3a8a4;
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 18px; }
+    a { color: var(--orange); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .hero {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .hero-banner {
+      position: relative;
+      height: 220px;
+      background: #0b0c0b;
+      overflow: hidden;
+    }
+    .hero-banner img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: brightness(0.65) saturate(1.1);
+    }
+    .hero-overlay {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 22px 18px;
+      margin-top: -86px;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, transparent 0%, rgba(7,8,7,0.92) 55%, rgba(7,8,7,0.98) 100%);
+    }
+    .profile-row { display: flex; align-items: flex-end; gap: 16px; }
+    .avatar {
+      width: 96px; height: 96px; border-radius: 16px;
+      border: 2px solid var(--orange);
+      object-fit: cover;
+      object-position: center top;
+      background: var(--surface-2);
+    }
+    .hero h1 { margin: 0; font-size: 26px; letter-spacing: 0.04em; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .platform-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .plat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .plat-btn:hover {
+      text-decoration: none;
+      transform: translateY(-1px);
+      border-color: var(--orange);
+      background: var(--orange-soft);
+    }
+    .plat-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .plat-yt svg { fill: #ff0033; }
+    .plat-sp svg { fill: #1db954; }
+    .plat-am svg { fill: #fc3c44; }
+    .plat-fb svg { fill: #1877f2; }
+    .plat-zm svg { fill: var(--orange); }
+
+    .btn {
+      padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .btn.primary { background: var(--orange); color: #090909; border-color: var(--orange); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-title {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 0 0 12px; font-size: 15px; font-weight: 700;
+    }
+    .tag {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: var(--orange-soft); color: var(--orange); border: 1px solid rgba(249,115,22,0.35);
+    }
+
+    .slider { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+    .slide {
+      flex: 0 0 210px; scroll-snap-align: start;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .slide img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0c0d0c; }
+    .slide-body { padding: 10px; }
+    .slide-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .slide-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .track {
+      display: grid; grid-template-columns: 32px 54px 1fr auto;
+      align-items: center; gap: 12px;
+      padding: 10px; border-radius: 12px;
+      border: 1px solid transparent;
+      margin-bottom: 6px;
+    }
+    .track:hover { background: var(--surface-2); }
+    .track.active { background: var(--orange-soft); border-color: rgba(249,115,22,0.45); }
+    .t-num { color: var(--muted); font-size: 13px; text-align: center; cursor: pointer; }
+    .t-cover-link { display: block; width: 54px; height: 54px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+    .t-thumb { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--surface-2); }
+    .t-info { cursor: pointer; min-width: 0; }
+    .t-name { font-size: 14px; font-weight: 600; }
+    .t-meta { font-size: 12px; color: var(--muted); }
+    .t-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .t-stats { font-size: 11px; color: var(--orange); font-weight: 600; }
+    .t-btns { display: flex; gap: 6px; }
+
+    .comments-box {
+      margin-top: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .comment-form { display: flex; gap: 8px; margin-top: 10px; }
+    .comment-input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .comment-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+    .comment-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .comment-time { color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+    .credit-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; font-size: 13px; }
+    .credit-list li { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .credit-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .credit-k { color: var(--muted); display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(11, 13, 12, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding: 10px 18px;
+      z-index: 50;
+    }
+    .dock-inner {
+      max-width: 1040px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 14px; align-items: center;
+    }
+    @media (max-width: 720px) { .dock-inner { grid-template-columns: 1fr; gap: 8px; } }
+    .now { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .now a { display: block; width: 48px; height: 48px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .now img { width: 100%; height: 100%; object-fit: cover; background: var(--surface-2); }
+    .controls { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ctrl-btns { display: flex; align-items: center; gap: 10px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 11px; color: var(--muted); }
+    input[type="range"] { flex: 1; accent-color: var(--orange); cursor: pointer; }
+    .dock-right { text-align: right; font-size: 12px; color: var(--muted); }
+    iframe.preview-frame {
+      width: 100%; height: 190px; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; background: #090a09;
+    }
+  </style>
+</head>
+<body>
+  <!-- Album Access Gate & KBZPay Receipt Submission -->
+  <div id="accessGate" style="position:fixed;inset:0;z-index:999;background:rgba(7,8,7,0.96);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;">
+    <div style="max-width:480px;width:100%;background:#111312;border:1px solid #262a27;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.65);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <h2 style="margin:0;font-size:20px;color:#f5f5f4;">KENZO — CAN I TALK TO YOU?</h2>
+        <span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(249,115,22,0.14);color:#f97316;border:1px solid rgba(249,115,22,0.35);">Full Album</span>
+      </div>
+      <p style="margin:0 0 14px;color:#a3a8a4;font-size:13px;line-height:1.5;">
+        Album တစ်ခုလုံးကို နားထောင်ရန် <strong>KBZPay</strong> ဖြင့် ငွေလွှဲပြီး screenshot တင်ကာ order request ပို့ပါ။ ကိုယ်က verify လုပ်ပြီး ပို့ပေးမယ့် <strong>Access Code</strong> ရိုက်ထည့်လိုက်ရင် ဖွင့်ပါမယ်။
+      </p>
+
+      <div style="background:#181b19;border:1px solid #262a27;border-radius:12px;padding:12px;margin-bottom:14px;font-size:12px;">
+        <div style="color:#f97316;font-weight:700;margin-bottom:6px;">KBZPay Payment Details</div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <span style="color:#a3a8a4;">Account Name:</span>
+          <strong id="kpayNameDisplay">Hein Zaw Oo (KENZO)</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <span style="color:#a3a8a4;">KBZPay Number:</span>
+          <strong id="kpayPhoneDisplay">09-XXXXXXXXX</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <span style="color:#a3a8a4;">Album Price:</span>
+          <strong id="albumPriceDisplay">5,000 MMK</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" id="tabCodeBtn" class="btn primary" style="flex:1;">Code ရှိပြီးသား (Unlock)</button>
+        <button type="button" id="tabPayBtn" class="btn" style="flex:1;">KPay Screenshot တင်မယ်</button>
+      </div>
+
+      <!-- Tab 1: Unlock with Code -->
+      <form id="gateCodeForm" style="display:grid;gap:10px;">
+        <input id="gateCodeInput" type="text" required placeholder="ဥပမာ - KENZO-ALBUM-2026"
+          style="width:100%;background:#070807;color:#f5f5f4;border:1px solid #262a27;border-radius:10px;padding:11px 12px;font-size:13px;text-transform:uppercase;" />
+        <button type="submit" class="btn primary" style="padding:11px 16px;font-size:13px;">Album ကို ဖွင့်မယ်</button>
+      </form>
+
+      <!-- Tab 2: KPay Receipt Submission -->
+      <form id="kpayForm" style="display:none;gap:10px;">
+        <input id="buyerNameInput" type="text" required placeholder="နာမည် (သို့) Facebook / Telegram name"
+          style="width:100%;background:#070807;color:#f5f5f4;border:1px solid #262a27;border-radius:10px;padding:10px 12px;font-size:13px;" />
+        <input id="txLast6Input" type="text" required placeholder="KPay Transaction ID / နောက်ဆုံးဂဏန်းများ"
+          style="width:100%;background:#070807;color:#f5f5f4;border:1px solid #262a27;border-radius:10px;padding:10px 12px;font-size:13px;" />
+        <label style="display:block;font-size:12px;color:#a3a8a4;">
+          KPay Transfer Screenshot:
+          <input id="slipFileInput" type="file" accept="image/*" required
+            style="display:block;width:100%;margin-top:6px;background:#070807;color:#f5f5f4;border:1px solid #262a27;border-radius:10px;padding:8px;" />
+        </label>
+        <div id="slipPreviewWrap" style="display:none;border:1px solid #262a27;border-radius:10px;padding:8px;background:#070807;">
+          <img id="slipPreviewImg" alt="KPay Screenshot Preview" style="width:100%;max-height:170px;object-fit:contain;border-radius:6px;display:block;" />
+        </div>
+        <button type="submit" class="btn primary" style="padding:11px 16px;font-size:13px;">Request Code (Submit Slip)</button>
+      </form>
+
+      <div id="gateMsg" style="margin-top:12px;font-size:12px;color:#f97316;line-height:1.5;"></div>
+
+      <div id="requestReceiptBox" style="display:none;margin-top:12px;background:#181b19;border:1px solid #262a27;border-radius:12px;padding:12px;font-size:12px;">
+        <div style="font-weight:700;color:#f5f5f4;margin-bottom:4px;">Request Summary (Copy &amp; Send to KENZO)</div>
+        <textarea id="requestSummaryText" readonly rows="4" style="width:100%;background:#070807;color:#f5f5f4;border:1px solid #262a27;border-radius:8px;padding:8px;font-size:11px;"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" id="copySummaryBtn" class="btn" style="flex:1;">Copy Summary</button>
+          <a id="fbMessageLink" href="https://www.facebook.com/share/19RxiGErHC/?mibextid=wwXIfr" target="_blank" rel="noopener" class="btn primary" style="flex:1;text-align:center;">Open Facebook</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <section class="hero">
+      <div class="hero-banner">
+        <img src="https://i.ytimg.com/vi/I4HEdNCpYoI/maxresdefault.jpg"
+             onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/I4HEdNCpYoI/hqdefault.jpg';"
+             alt="KENZO Cover" />
+      </div>
+      <div class="hero-overlay">
+        <div class="profile-row">
+          <img id="profileAvatarImg" class="avatar"
+               src="./channels4_profile.jpg"
+               onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1gm7KykQLVlYOa95hhQPqjivC54Wr2_Ah';"
+               alt="KENZO Profile" />
+          <div>
+            <h1>KENZO</h1>
+            <div class="meta">CAN I TALK TO YOU? (2026) · Zen Music · Prime Audio Lab · MADDCLAZZ</div>
+          </div>
+        </div>
+
+        <nav class="platform-bar" aria-label="Streaming Platforms">
+          <a class="plat-btn plat-yt" href="https://www.youtube.com/@kenzo2493" target="_blank" rel="noopener" title="Open KENZO on YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            <span>YouTube</span>
+          </a>
+          <a class="plat-btn plat-sp" href="https://play.zenmusicdistribution.com/kenzo_canitalktoyou" target="_blank" rel="noopener" title="Listen on Spotify / Zen Music">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.5 17.3c-.2.4-.7.5-1.1.3-3-1.8-6.8-2.3-11.2-1.2-.4.1-.9-.2-1-.6-.1-.4.2-.9.6-1 4.9-1.1 9.1-.6 12.5 1.4.4.2.5.7.2 1.1zm1.5-3.3c-.3.5-.8.6-1.3.3-3.5-2.1-8.8-2.7-12.9-1.5-.5.2-1.1-.1-1.2-.6-.2-.5.1-1.1.6-1.2 4.7-1.4 10.5-.7 14.5 1.7.5.3.6.8.3 1.3zm.1-3.4c-4.2-2.5-11-2.7-15-1.5-.6.2-1.3-.2-1.5-.8-.2-.6.2-1.3.8-1.5 4.6-1.4 12.1-1.1 16.9 1.7.6.3.8 1.1.4 1.6-.3.5-1 .7-1.6.5z"/></svg>
+            <span>Spotify</span>
+          </a>
+          <a class="plat-btn plat-am" href="https://play.zenmusicdistribution.com/kenzo_canitalktoyou" target="_blank" rel="noopener" title="Listen on Apple Music">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 2H9.3A1.3 1.3 0 0 0 8 3.3v11.6a3.4 3.4 0 0 0-1.5-.3C4.6 14.6 3 15.9 3 17.6S4.6 20.6 6.5 20.6 10 19.3 10 17.6V8.5l9-1.8v6.2a3.4 3.4 0 0 0-1.5-.3c-1.9 0-3.5 1.3-3.5 3s1.6 3 3.5 3 3.5-1.3 3.5-3V3.3A1.3 1.3 0 0 0 19.7 2z"/></svg>
+            <span>Apple Music</span>
+          </a>
+          <a class="plat-btn plat-fb" href="https://www.facebook.com/share/19RxiGErHC/?mibextid=wwXIfr" target="_blank" rel="noopener" title="Follow KENZO on Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 0H1.3C.6 0 0 .6 0 1.3v21.4c0 .7.6 1.3 1.3 1.3h11.5v-9.3H9.7v-3.6h3.1V8.4c0-3.1 1.9-4.8 4.7-4.8 1.3 0 2.5.1 2.8.1v3.2h-1.9c-1.5 0-1.8.7-1.8 1.8v2.3h3.6l-.5 3.6h-3.1V24h6.1c.7 0 1.3-.6 1.3-1.3V1.3C24 .6 23.4 0 22.7 0z"/></svg>
+            <span>Facebook</span>
+          </a>
+          <a class="plat-btn plat-zm" href="https://play.zenmusicdistribution.com/kenzo_canitalktoyou" target="_blank" rel="noopener" title="All Streaming Links via Zen Music">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.5 14.5v-9l7 4.5z"/></svg>
+            <span>Zen Music</span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div>
+        <section class="card">
+          <div class="card-title">
+            <span>YouTube Releases</span>
+            <span class="tag">Channel Art</span>
+          </div>
+          <div class="slider" id="ytSlider"></div>
+        </section>
+
+        <section class="card" style="margin-top:18px;">
+          <div class="card-title">
+            <span>01–08 Tracklist &amp; In-App Player</span>
+            <span class="tag" id="totalPlaysTag">0 Total Plays</span>
+          </div>
+          <div id="trackList"></div>
+
+          <div class="comments-box">
+            <div class="card-title" style="margin-bottom:4px;">
+              <span id="commentHeading">Comments — Track 01</span>
+              <span class="tag" id="commentCountTag">0 Comments</span>
+            </div>
+            <form class="comment-form" id="commentForm">
+              <input class="comment-input" id="commentInput" type="text" placeholder="ဒီသီချင်းအတွက် comment ရေးပါ..." required />
+              <button class="btn primary" type="submit">Post</button>
+            </form>
+            <ul class="comment-list" id="commentList"></ul>
+          </div>
+
+          <iframe id="driveFrame" class="preview-frame" title="In-app Drive Audio Preview" allow="autoplay"></iframe>
+        </section>
+      </div>
+
+      <aside class="card">
+        <div class="card-title">
+          <span>Credits &amp; Distribution</span>
+          <span class="tag">Verified</span>
+        </div>
+        <ul class="credit-list">
+          <li><span class="credit-k">Artist</span>KENZO</li>
+          <li><span class="credit-k">Featured / Collaborators</span>Aung Hein (Track 02), BoHtet, LONE, Coo NiK, Daddy Beatz</li>
+          <li><span class="credit-k">Composition &amp; Lyrics</span>Hein Zaw Oo · KENZO · Coo NiK</li>
+          <li><span class="credit-k">Production &amp; Engineering</span>Zen Gyi Beatz (Mix / Master) · BoHtet Beatzbounce (Producer) · Daddy Beatz</li>
+          <li><span class="credit-k">Studio &amp; Label</span>Prime Audio Lab · MADDCLAZZ</li>
+          <li><span class="credit-k">Distribution</span>Zen Music</li>
+          <li><span class="credit-k">Archive Folder</span><a href="https://drive.google.com/drive/folders/1tykZMT1DQOsqXvgfgwAPes5w08gRebuw?usp=sharing" target="_blank" rel="noopener">Open 01–08 Drive Folder</a></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="now">
+        <a id="dockCoverLink" href="#" target="_blank" rel="noopener" title="Open cover in Google Drive">
+          <img id="dockCover" src="" alt="Cover" />
+        </a>
+        <div style="min-width:0;">
+          <div id="dockTitle" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Track 01 — Mhar Kae Pee Thar</div>
+          <div id="dockSub" style="font-size:11px;color:var(--muted);">0 listeners · 0 likes</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctrl-btns">
+          <button class="btn" id="prevBtn">Prev</button>
+          <button class="btn primary" id="playBtn">Play</button>
+          <button class="btn" id="nextBtn">Next</button>
+        </div>
+        <div class="bar-row">
+          <span id="curTime">0:00</span>
+          <input type="range" id="seekBar" min="0" max="100" value="0" />
+          <span id="durTime">0:00</span>
+        </div>
+      </div>
+      <div class="dock-right" id="statusText">Drive audio + preview ready</div>
+    </div>
+  </div>
+
+  <audio id="audioEl" preload="metadata"></audio>
+
+  <script>
+    const YT_RELEASES = [
+      { id: "gFsp6JFiwXo", title: "Can i talk to you - KENZO (Lyrics Video)", sub: "Producer: BoHtet BeatzBounce", url: "http://www.youtube.com/watch?v=gFsp6JFiwXo" },
+      { id: "QtcqA-gW9b4", title: "KENZO x Coonik x Daddy Beatz - Why", sub: "Producer: Daddy Beatz", url: "http://www.youtube.com/watch?v=QtcqA-gW9b4" },
+      { id: "WH_kuDx0sWk", title: "KENZO x LONE - Patt Thet Kwint Ma Shi", sub: "Producer: LONE", url: "https://www.youtube.com/watch?v=WH_kuDx0sWk" },
+      { id: "EA_ScyO4GyQ", title: "KENZO - A Kyin Nar (Official Audio)", sub: "Producer: Zen Gyi Beatz", url: "https://www.youtube.com/watch?v=EA_ScyO4GyQ" },
+      { id: "WK4UJiVUJK0", title: "KENZO - A Sone Thet Hti", sub: "Producer: Zen Gyi Beatz", url: "https://www.youtube.com/watch?v=WK4UJiVUJK0" },
+      { id: "I4HEdNCpYoI", title: "CAN I TALK TO YOU? Full Teaser", sub: "Debut Album Tracklist", url: "http://www.youtube.com/watch?v=I4HEdNCpYoI" }
+    ];
+
+    const TRACKS = [
+      { num: "01", name: "Mhar Kae Pee Thar", artist: "KENZO", audioId: "1JmzE942kEsU8aGJIfwgddQEtbvEmC7q3", coverId: "1gm7KykQLVlYOa95hhQPqjivC54Wr2_Ah" },
+      { num: "02", name: "NGA MAR NA", artist: "KENZO x Aung Hein", audioId: "1r6UnnKYUUfQEkqmF0f8kUQQNqyz4ftJ7", coverId: "1i7ChxnK0zxizqjmoicdmUo4RNI5n8gUE" },
+      { num: "03", name: "Profile", artist: "KENZO", audioId: "1TKBhuqA6swaayCOyfXxHEwy58MlG5nkV", coverId: "1fdlcYgUJERp8qG2bQlN1PF0MR19_gEJv" },
+      { num: "04", name: "SAN", artist: "KENZO", audioId: "1Lr2eKlKsbCC0YinTEXbnsdcnItx-cPfS", coverId: "1KGYAl3Wpwt1w5Ww8N2tCoGfaHodxtxRq" },
+      { num: "05", name: "Restart", artist: "KENZO", audioId: "1H_nviXfchWc9WLUrSP1l5gFYBd4zR3DK", coverId: "1D7moSfah9-Jy3knyUzgUfs16eRLhsufE" },
+      { num: "06", name: "တစ်ပါးသူကြောင့်", artist: "KENZO", audioId: "1ZwHyqlgjUTG7-Dpt7nmeo9nY8WgE6_kA", coverId: "17KNvUdli6KcqDD-ndIuYqfz2VAvw85Tn" },
+      { num: "07", name: "Lwal Lwal Lay Nalt", artist: "KENZO", audioId: "1bdwIqABTOnBCea5L_gPcRXnzE4FWq-i2", coverId: "125nSMATeN46kGjZc60FwRkOuLnhstqQM" },
+      { num: "08", name: "MAR YAR", artist: "KENZO", audioId: "1faoVGo8EsjxeNlcrW0wE_RG8VtfXoYla", coverId: "1JgeyKNvXE6i1XoD99-SmMRMWk_HyH27g" }
+    ];
+
+    const PLAY_KEY = "kenzo_listener_counts_v1";
+    const LIKE_KEY = "kenzo_likes_v1";
+    const COMMENT_KEY = "kenzo_comments_v1";
+
+    const playCounts = JSON.parse(localStorage.getItem(PLAY_KEY) || "{}");
+    const likeCounts = JSON.parse(localStorage.getItem(LIKE_KEY) || "{}");
+    const commentsByTrack = JSON.parse(localStorage.getItem(COMMENT_KEY) || "{}");
+
+    TRACKS.forEach((t) => {
+      if (typeof playCounts[t.num] !== "number") playCounts[t.num] = 0;
+      if (typeof likeCounts[t.num] !== "number") likeCounts[t.num] = 0;
+      if (!Array.isArray(commentsByTrack[t.num])) commentsByTrack[t.num] = [];
+    });
+
+    function driveViewUrl(id) {
+      return `https://drive.google.com/file/d/${id}/view?usp=drivesdk`;
+    }
+
+    function setDriveCover(img, coverId, fallbackYtId) {
+      const candidates = [
+        `https://lh3.googleusercontent.com/d/${coverId}`,
+        `https://drive.google.com/uc?export=view&id=${coverId}`,
+        fallbackYtId ? `https://i.ytimg.com/vi/${fallbackYtId}/hqdefault.jpg` : ""
+      ].filter(Boolean);
+      let i = 0;
+      img.onerror = () => {
+        if (i < candidates.length) img.src = candidates[i++];
+      };
+      img.src = candidates[i++];
+    }
+
+    function persistStats() {
+      localStorage.setItem(PLAY_KEY, JSON.stringify(playCounts));
+      localStorage.setItem(LIKE_KEY, JSON.stringify(likeCounts));
+      localStorage.setItem(COMMENT_KEY, JSON.stringify(commentsByTrack));
+      const totalPlays = Object.values(playCounts).reduce((a, b) => a + b, 0);
+      document.getElementById("totalPlaysTag").textContent = `${totalPlays.toLocaleString()} Total Plays`;
+    }
+
+    const sliderEl = document.getElementById("ytSlider");
+    YT_RELEASES.forEach((item) => {
+      const a = document.createElement("a");
+      a.className = "slide";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = `
+        <img src="https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg"
+             onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${item.id}/hqdefault.jpg';"
+             alt="${item.title}" />
+        <div class="slide-body">
+          <div class="slide-title">${item.title}</div>
+          <div class="slide-sub">${item.sub}</div>
+        </div>`;
+      sliderEl.appendChild(a);
+    });
+
+    const listEl = document.getElementById("trackList");
+    const audioEl = document.getElementById("audioEl");
+    const frameEl = document.getElementById("driveFrame");
+    const dockCover = document.getElementById("dockCover");
+    const dockCoverLink = document.getElementById("dockCoverLink");
+    const dockTitle = document.getElementById("dockTitle");
+    const dockSub = document.getElementById("dockSub");
+    const statusText = document.getElementById("statusText");
+    const playBtn = document.getElementById("playBtn");
+    const seekBar = document.getElementById("seekBar");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+    const commentHeading = document.getElementById("commentHeading");
+    const commentCountTag = document.getElementById("commentCountTag");
+    const commentList = document.getElementById("commentList");
+    const commentForm = document.getElementById("commentForm");
+    const commentInput = document.getElementById("commentInput");
+
+    let currentIndex = 0;
+    let commentTrackIndex = 0;
+    let countedForCurrentTrack = false;
+
+    function fmt(sec) {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderComments() {
+      const t = TRACKS[commentTrackIndex];
+      const list = commentsByTrack[t.num] || [];
+      commentHeading.textContent = `Comments — Track ${t.num} (${t.name})`;
+      commentCountTag.textContent = `${list.length} Comments`;
+      commentList.innerHTML = "";
+      list.slice().reverse().forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "comment-item";
+        li.innerHTML = `<div>${item.text}</div><div class="comment-time">${item.time}</div>`;
+        commentList.appendChild(li);
+      });
+    }
+
+    commentForm.onsubmit = (e) => {
+      e.preventDefault();
+      const text = commentInput.value.trim();
+      if (!text) return;
+      const t = TRACKS[commentTrackIndex];
+      commentsByTrack[t.num].push({
+        text,
+        time: new Date().toLocaleString()
+      });
+      commentInput.value = "";
+      persistStats();
+      renderComments();
+      renderTracks();
+    };
+
+    function renderTracks() {
+      listEl.innerHTML = "";
+      TRACKS.forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "track" + (idx === currentIndex ? " active" : "");
+
+        const coverLink = document.createElement("a");
+        coverLink.className = "t-cover-link";
+        coverLink.href = driveViewUrl(t.coverId);
+        coverLink.target = "_blank";
+        coverLink.rel = "noopener";
+        coverLink.title = "Open cover in Google Drive";
+
+        const img = document.createElement("img");
+        img.className = "t-thumb";
+        img.alt = `Track ${t.num}`;
+        setDriveCover(img, t.coverId, YT_RELEASES[idx % YT_RELEASES.length].id);
+        coverLink.appendChild(img);
+
+        const plays = playCounts[t.num] || 0;
+        const likes = likeCounts[t.num] || 0;
+        const comments = (commentsByTrack[t.num] || []).length;
+
+        row.innerHTML = `
+          <div class="t-num">${t.num}</div>
+          <div></div>
+          <div class="t-info">
+            <div class="t-name">${t.artist} — ${t.name}</div>
+            <div class="t-meta">Track ${t.num}</div>
+          </div>
+          <div class="t-actions">
+            <span class="t-stats">${plays} plays · ${likes} likes · ${comments} comments</span>
+            <div class="t-btns">
+              <button class="btn like-btn" type="button">Like</button>
+              <button class="btn cmt-btn" type="button">Comment</button>
+            </div>
+          </div>`;
+
+        row.replaceChild(coverLink, row.children[1]);
+        row.querySelector(".t-num").onclick = () => selectTrack(idx, true);
+        row.querySelector(".t-info").onclick = () => selectTrack(idx, true);
+        row.querySelector(".like-btn").onclick = (ev) => {
+          ev.stopPropagation();
+          likeCounts[t.num] = (likeCounts[t.num] || 0) + 1;
+          persistStats();
+          renderTracks();
+          updateDockMeta();
+        };
+        row.querySelector(".cmt-btn").onclick = (ev) => {
+          ev.stopPropagation();
+          commentTrackIndex = idx;
+          renderComments();
+          commentInput.focus();
+        };
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function updateDockMeta() {
+      const t = TRACKS[currentIndex];
+      const plays = playCounts[t.num] || 0;
+      const likes = likeCounts[t.num] || 0;
+      dockSub.textContent = `${plays} listeners · ${likes} likes`;
+    }
+
+    function selectTrack(idx, autoplay) {
+      currentIndex = (idx + TRACKS.length) % TRACKS.length;
+      commentTrackIndex = currentIndex;
+      countedForCurrentTrack = false;
+      const t = TRACKS[currentIndex];
+
+      renderTracks();
+      renderComments();
+
+      dockCoverLink.href = driveViewUrl(t.coverId);
+      dockTitle.textContent = `Track ${t.num} — ${t.name}`;
+      updateDockMeta();
+      setDriveCover(dockCover, t.coverId, YT_RELEASES[currentIndex % YT_RELEASES.length].id);
+
+      frameEl.src = `https://drive.google.com/file/d/${t.audioId}/preview`;
+      audioEl.src = `https://drive.google.com/uc?export=download&id=${t.audioId}`;
+
+      if (autoplay) {
+        if (!countedForCurrentTrack) {
+          countedForCurrentTrack = true;
+          playCounts[t.num] = (playCounts[t.num] || 0) + 1;
+          persistStats();
+          renderTracks();
+          updateDockMeta();
+        }
+        audioEl.play().then(() => {
+          playBtn.textContent = "Pause";
+          statusText.textContent = `Playing Track ${t.num}`;
+        }).catch(() => {
+          playBtn.textContent = "Preview";
+          statusText.textContent = "Using in-app Drive preview";
+        });
+      }
+    }
+
+    playBtn.onclick = () => {
+      if (audioEl.paused) {
+        const t = TRACKS[currentIndex];
+        if (!countedForCurrentTrack) {
+          countedForCurrentTrack = true;
+          playCounts[t.num] = (playCounts[t.num] || 0) + 1;
+          persistStats();
+          renderTracks();
+          updateDockMeta();
+        }
+        audioEl.play().then(() => {
+          playBtn.textContent = "Pause";
+          statusText.textContent = `Playing Track ${t.num}`;
+        }).catch(() => {
+          frameEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          statusText.textContent = "Use Drive preview player above";
+        });
+      } else {
+        audioEl.pause();
+        playBtn.textContent = "Play";
+      }
+    };
+
+    document.getElementById("prevBtn").onclick = () => selectTrack(currentIndex - 1, true);
+    document.getElementById("nextBtn").onclick = () => selectTrack(currentIndex + 1, true);
+
+    audioEl.ontimeupdate = () => {
+      if (!audioEl.duration) return;
+      seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+      curTime.textContent = fmt(audioEl.currentTime);
+      durTime.textContent = fmt(audioEl.duration);
+    };
+    seekBar.oninput = () => {
+      if (audioEl.duration) audioEl.currentTime = (seekBar.value / 100) * audioEl.duration;
+    };
+    audioEl.onended = () => selectTrack(currentIndex + 1, true);
+
+    persistStats();
+    selectTrack(0, false);
+  </script>
+  <script>
+    // Configure your KBZPay details & album access codes (for production, verify codes via /api/verify-code)
+    const KPAY_CONFIG = {
+      accountName: "Hein Zaw Oo (KENZO)",
+      phoneNumber: "09-XXXXXXXXX",
+      priceText: "5,000 MMK",
+      validCodes: ["KENZO-ALBUM-2026", "CANITALKTOYOU-VIP"]
+    };
+
+    (function initAlbumGate() {
+      const UNLOCK_KEY = "kenzo_album_unlocked_v1";
+      const REQ_KEY = "kenzo_kpay_requests_v1";
+
+      document.getElementById("kpayNameDisplay").textContent = KPAY_CONFIG.accountName;
+      document.getElementById("kpayPhoneDisplay").textContent = KPAY_CONFIG.phoneNumber;
+      document.getElementById("albumPriceDisplay").textContent = KPAY_CONFIG.priceText;
+
+      const gate = document.getElementById("accessGate");
+      const msg = document.getElementById("gateMsg");
+      const codeForm = document.getElementById("gateCodeForm");
+      const kpayForm = document.getElementById("kpayForm");
+      const tabCodeBtn = document.getElementById("tabCodeBtn");
+      const tabPayBtn = document.getElementById("tabPayBtn");
+      const slipInput = document.getElementById("slipFileInput");
+      const slipWrap = document.getElementById("slipPreviewWrap");
+      const slipImg = document.getElementById("slipPreviewImg");
+      const receiptBox = document.getElementById("requestReceiptBox");
+      const summaryText = document.getElementById("requestSummaryText");
+
+      if (localStorage.getItem(UNLOCK_KEY) === "1") {
+        gate.style.display = "none";
+      }
+
+      tabCodeBtn.onclick = () => {
+        codeForm.style.display = "grid";
+        kpayForm.style.display = "none";
+        tabCodeBtn.classList.add("primary");
+        tabPayBtn.classList.remove("primary");
+        msg.textContent = "";
+      };
+
+      tabPayBtn.onclick = () => {
+        codeForm.style.display = "none";
+        kpayForm.style.display = "grid";
+        tabPayBtn.classList.add("primary");
+        tabCodeBtn.classList.remove("primary");
+        msg.textContent = "";
+      };
+
+      let slipDataUrl = "";
+      slipInput.onchange = () => {
+        const file = slipInput.files && slipInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          slipDataUrl = String(reader.result || "");
+          slipImg.src = slipDataUrl;
+          slipWrap.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      };
+
+      codeForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const code = document.getElementById("gateCodeInput").value.trim().toUpperCase();
+        if (!code) return;
+
+        // Optional: if /api/verify-code exists on Vercel, try server-side check first
+        try {
+          const res = await fetch("/api/verify-code", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.valid) {
+              localStorage.setItem(UNLOCK_KEY, "1");
+              gate.style.display = "none";
+              return;
+            }
+            msg.textContent = "Code မမှန်ပါဘူး။ ထပ်စစ်ကြည့်ပါ။";
+            return;
+          }
+        } catch (_) {
+          // Fallback to static demo list when no API route is deployed yet
+        }
+
+        const normalized = KPAY_CONFIG.validCodes.map((c) => c.toUpperCase());
+        if (normalized.includes(code)) {
+          localStorage.setItem(UNLOCK_KEY, "1");
+          gate.style.display = "none";
+        } else {
+          msg.textContent = "Code မမှန်ပါဘူး။ KPay screenshot တင်ပြီး code တောင်းနိုင်ပါတယ်။";
+        }
+      };
+
+      kpayForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const buyerName = document.getElementById("buyerNameInput").value.trim();
+        const txRef = document.getElementById("txLast6Input").value.trim();
+        const file = slipInput.files && slipInput.files[0];
+        if (!buyerName || !txRef || !file) return;
+
+        const orderId = "KZ-" + Date.now().toString().slice(-6);
+        const payload = {
+          orderId,
+          album: "CAN I TALK TO YOU?",
+          price: KPAY_CONFIG.priceText,
+          buyerName,
+          txRef,
+          fileName: file.name,
+          submittedAt: new Date().toISOString(),
+          slipPreview: slipDataUrl ? slipDataUrl.slice(0, 120000) : ""
+        };
+
+        const existing = JSON.parse(localStorage.getItem(REQ_KEY) || "[]");
+        existing.unshift(payload);
+        localStorage.setItem(REQ_KEY, JSON.stringify(existing.slice(0, 30)));
+
+        // Optional: if /api/submit-slip exists on Vercel, send to server/Telegram/Sheet
+        try {
+          await fetch("/api/submit-slip", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (_) {}
+
+        summaryText.value =
+          `Order ID: ${orderId}\n` +
+          `Album: CAN I TALK TO YOU? (${KPAY_CONFIG.priceText})\n` +
+          `Buyer: ${buyerName}\n` +
+          `KPay Ref: ${txRef}\n` +
+          `Screenshot: ${file.name}`;
+        receiptBox.style.display = "block";
+        msg.textContent = "Screenshot & order request မှတ်တမ်းတင်ပြီးပါပြီ။ ကိုယ်က verify လုပ်ပြီး code ပို့ပေးပါမယ်။";
+      };
+
+      document.getElementById("copySummaryBtn").onclick = () => {
+        summaryText.select();
+        document.execCommand("copy");
+        msg.textContent = "Summary copy ကူးပြီးပါပြီ။ Facebook မှာ ပို့လိုက်ပါ။";
+      };
+    })();
+  </script>
+
+</body>
+</html>
